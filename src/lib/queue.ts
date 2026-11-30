@@ -28,6 +28,10 @@ export async function flushEmails(limit = 20) {
   let sent = 0;
   for (const row of rows) {
     try {
+      // Every marketing email carries a way out (Darren, 30 Nov 2026), whether
+      // or not the person opted in. A transactional email shows one only to
+      // people who opted in, as before.
+      const marketing = EMAIL_CATEGORY[row.kind as EmailKind] === "marketing";
       let unsubscribeUrl: string | null = null;
       if (row.guest_id) {
         const { data: g } = await db()
@@ -35,11 +39,10 @@ export async function flushEmails(limit = 20) {
           .select("marketing_consent,unsubscribe_token")
           .eq("id", row.guest_id)
           .maybeSingle();
-        if (g?.marketing_consent) unsubscribeUrl = `${env.siteUrl()}/unsubscribe/${g.unsubscribe_token}`;
+        if (g && (g.marketing_consent || marketing)) unsubscribeUrl = `${env.siteUrl()}/unsubscribe/${g.unsubscribe_token}`;
       }
-      // Marketing to someone on the mailing list who has no opted-in booking
-      // (people added by hand): their unsubscribe link comes from the list.
-      if (!unsubscribeUrl && EMAIL_CATEGORY[row.kind as EmailKind] === "marketing") {
+      // People on the mailing list who never booked use the list's own link.
+      if (!unsubscribeUrl && marketing) {
         const { data: m } = await db()
           .from("mailing_list")
           .select("unsubscribe_token")
