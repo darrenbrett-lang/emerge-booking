@@ -592,6 +592,9 @@ function thanks(pl: P, ctx: Ctx): Rendered {
         ? p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> A line or two is plenty. We’d love to build on your thoughts, and there’s a box to tick if you’re happy for us to share a few words with your first name.`) +
           button(sayUrl, "Tell us how it felt")
         : p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> Just reply to this email with a line or two. We’d love to build on your thoughts.`)) +
+      // Owner, 30 Nov 2026: Susi and Ti Balo at the decks, just above her sign-off.
+      `<img src="${esc(ctx.site)}/images/email-susi-ti-balo-1.jpg" width="536" alt="Susi laughing in her headphones beside DJ Ti Balo at the decks" style="display:block;width:100%;max-width:536px;height:auto;border:0;margin:34px 0 0">` +
+      `<p style="margin:10px 0 0;${F(700,12,1.4,BODY)};letter-spacing:.14em;text-transform:uppercase;color:${C.muted}">Susi and DJ Ti Balo at the decks</p>` +
       `<p style="margin:30px 0 4px;${F(400,17,1.55,BODY)};color:${C.ivory}">Thank you again, from all of us.</p>` +
       `<p style="margin:0 0 14px;${F(700,20,1.3,BODY,true)};color:${C.pink}">Susi x</p>`,
     { src: `${ctx.site}/images/landscape-portrait-2-1400.webp`, alt: "" },
