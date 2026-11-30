@@ -1,6 +1,9 @@
 -- 30 Nov 2026, owner: after the first night, each guest gets their own link
 -- to say how the night left them feeling. One answer per booking, which they
 -- can change. share_ok is their permission to quote it with their first name.
+-- Guests who have not yet asked to hear about future events are offered that
+-- here too (Darren, 30 Nov 2026); ticking it sets their consent, and the
+-- mailing list trigger (0008) adds them. Leaving it unticked changes nothing.
 
 alter table bookings add column if not exists feedback_token text unique;
 alter table bookings alter column feedback_token set default emerge_token();
@@ -26,7 +29,7 @@ do $$ begin
 end $$;
 
 create or replace function emerge_save_feedback(
-  p_token text, p_message text, p_share boolean, p_now timestamptz default now()
+  p_token text, p_message text, p_share boolean, p_updates boolean default false, p_now timestamptz default now()
 ) returns jsonb language plpgsql volatile as $$
 declare b bookings; v_msg text := btrim(coalesce(p_message, ''));
 begin
@@ -37,6 +40,10 @@ begin
   values (b.event_id, b.id, b.guest_id, left(v_msg, 2000), coalesce(p_share, false), p_now, p_now)
   on conflict (booking_id) do update
     set message = excluded.message, share_ok = excluded.share_ok, updated_at = p_now;
+  if coalesce(p_updates, false) then
+    update guests set marketing_consent = true, marketing_consent_at = p_now
+     where id = b.guest_id and not marketing_consent and anonymised_at is null;
+  end if;
   return jsonb_build_object('result', 'saved');
 end $$;
 
@@ -60,12 +67,12 @@ begin
   return true;
 end $$;
 
-revoke all on function emerge_save_feedback(text, text, boolean, timestamptz) from public;
+revoke all on function emerge_save_feedback(text, text, boolean, boolean, timestamptz) from public;
 do $$ begin
   if exists (select 1 from pg_roles where rolname = 'anon') then
-    revoke all on function emerge_save_feedback(text, text, boolean, timestamptz) from anon, authenticated;
+    revoke all on function emerge_save_feedback(text, text, boolean, boolean, timestamptz) from anon, authenticated;
   end if;
   if exists (select 1 from pg_roles where rolname = 'service_role') then
-    grant execute on function emerge_save_feedback(text, text, boolean, timestamptz) to service_role;
+    grant execute on function emerge_save_feedback(text, text, boolean, boolean, timestamptz) to service_role;
   end if;
 end $$;

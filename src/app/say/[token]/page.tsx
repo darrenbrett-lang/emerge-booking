@@ -12,20 +12,26 @@ export default async function SayPage({ params }: { params: Promise<{ token: str
   await connection();
   const { token } = await params;
 
-  let found: { first: string; message: string; share: boolean } | null = null;
+  let found: { first: string; message: string; share: boolean; askUpdates: boolean } | null = null;
   if (process.env.NODE_ENV !== "production" && !process.env.SUPABASE_SERVICE_ROLE_KEY) {
-    if (token === "sample") found = { first: "Sue", message: "", share: false };
+    if (token === "sample") found = { first: "Sue", message: "", share: false, askUpdates: true };
   } else {
     const { data: b } = await db()
       .from("bookings")
-      .select("id, guest:guests(name, anonymised_at)")
+      .select("id, guest:guests(name, anonymised_at, marketing_consent)")
       .eq("feedback_token", token)
       .eq("status", "confirmed")
       .maybeSingle();
-    const guest = b?.guest as unknown as { name: string; anonymised_at: string | null } | null;
+    const guest = b?.guest as unknown as { name: string; anonymised_at: string | null; marketing_consent: boolean } | null;
     if (b && guest && !guest.anonymised_at) {
       const { data: f } = await db().from("feedback").select("message, share_ok").eq("booking_id", b.id).maybeSingle();
-      found = { first: firstName(guest.name), message: f?.message ?? "", share: f?.share_ok ?? false };
+      found = {
+        first: firstName(guest.name),
+        message: f?.message ?? "",
+        share: f?.share_ok ?? false,
+        // Only ask people who haven't already said yes to future events.
+        askUpdates: !guest.marketing_consent,
+      };
     }
   }
 
@@ -43,5 +49,5 @@ export default async function SayPage({ params }: { params: Promise<{ token: str
     );
   }
 
-  return <FeedbackForm token={token} first={found.first} message={found.message} share={found.share} />;
+  return <FeedbackForm token={token} first={found.first} message={found.message} share={found.share} askUpdates={found.askUpdates} />;
 }
