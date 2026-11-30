@@ -2,7 +2,7 @@ import "server-only";
 import { Resend } from "resend";
 import { db, rpc } from "./db";
 import { env } from "./env";
-import { renderEmail } from "./emails";
+import { EMAIL_CATEGORY, renderEmail, type EmailKind } from "./emails";
 import { placeNumber } from "./place";
 
 type Row = {
@@ -36,6 +36,17 @@ export async function flushEmails(limit = 20) {
           .eq("id", row.guest_id)
           .maybeSingle();
         if (g?.marketing_consent) unsubscribeUrl = `${env.siteUrl()}/unsubscribe/${g.unsubscribe_token}`;
+      }
+      // Marketing to someone on the mailing list who has no opted-in booking
+      // (people added by hand): their unsubscribe link comes from the list.
+      if (!unsubscribeUrl && EMAIL_CATEGORY[row.kind as EmailKind] === "marketing") {
+        const { data: m } = await db()
+          .from("mailing_list")
+          .select("unsubscribe_token")
+          .eq("email", row.to_email.toLowerCase())
+          .is("unsubscribed_at", null)
+          .maybeSingle();
+        if (m) unsubscribeUrl = `${env.siteUrl()}/unsubscribe/${m.unsubscribe_token}`;
       }
       let payload = row.payload;
       if (row.kind === "confirmation" && typeof payload.reference === "string") {

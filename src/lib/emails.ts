@@ -20,6 +20,22 @@ export type EmailKind =
   | "tonight_plain"
   | "thanks";
 
+// Mirrors the email_kinds table (0010). Transactional is one to one, about
+// something the person did; marketing goes to an event's guests and the
+// mailing list. The database refuses any kind that isn't classified.
+export const EMAIL_CATEGORY: Record<EmailKind, "transactional" | "marketing"> = {
+  confirmation: "transactional",
+  waitlist_joined: "transactional",
+  waitlist_offer: "transactional",
+  offer_expired: "transactional",
+  transfer_offer: "transactional",
+  transfer_complete: "transactional",
+  transfer_lapsed: "transactional",
+  tonight: "marketing",
+  tonight_plain: "marketing",
+  thanks: "marketing",
+};
+
 export type Rendered = { subject: string; html: string; text: string };
 
 type Ctx = { site: string; unsubscribeUrl?: string | null };
