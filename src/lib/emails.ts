@@ -536,6 +536,8 @@ const THANKS = [
   ["Ethan and Lewis", "for running the gaming. You are resident!"],
   ["Darren", "for helping get the mechanics together behind the scenes."],
 ] as const;
+// Susi, 30 Nov 2026: the last line of the thanks.
+const THANKS_EVERYONE = ["every single person", "who supported this project when it was just an idea."] as const;
 
 const thanksList = () => `
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 10px">
@@ -545,6 +547,9 @@ const thanksList = () => `
     <p style="margin:0;${F(400,17,1.5,BODY)};color:${C.ivory}"><strong style="color:${C.pink}">${esc(who)}</strong>, ${esc(why)}</p>
   </td></tr>`,
   ).join("")}
+  <tr><td style="padding:13px 0;border-top:1px solid ${C.rule}">
+    <p style="margin:0;${F(400,17,1.5,BODY)};color:${C.ivory}">And to <strong style="color:${C.pink}">${esc(THANKS_EVERYONE[0])}</strong> ${esc(THANKS_EVERYONE[1])}</p>
+  </td></tr>
 </table>`;
 
 // Three slots: one wide, two square beneath. Empty slots show as labelled
@@ -579,7 +584,7 @@ function thanks(pl: P, ctx: Ctx): Rendered {
     eyebrow("Friday 27 November") +
       h1("Thank<br>you") +
       p(hi) +
-      p("Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and meeting each other was everything we hoped Emerge could be. Thank you for coming and being part of it.") +
+      p("Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and connecting with each other was everything we hoped Emerge could be. Thank you for coming and being part of it.") +
       (photos.length || pl.photo_slots ? h2("From the night") + photoStrip(photos) : "") +
       h2("With thanks to") +
       thanksList() +
@@ -594,7 +599,6 @@ function thanks(pl: P, ctx: Ctx): Rendered {
         : p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> Just reply to this email with a line or two. We’d love to build on your thoughts.`)) +
       // Owner, 30 Nov 2026: Susi and Ti Balo at the decks, just above her sign-off.
       `<img src="${esc(ctx.site)}/images/email-susi-ti-balo-1.jpg" width="536" alt="Susi laughing in her headphones beside DJ Ti Balo at the decks" style="display:block;width:100%;max-width:536px;height:auto;border:0;margin:34px 0 0">` +
-      `<p style="margin:10px 0 0;${F(700,12,1.4,BODY)};letter-spacing:.14em;text-transform:uppercase;color:${C.muted}">Susi and DJ Ti Balo at the decks</p>` +
       `<p style="margin:30px 0 4px;${F(400,17,1.55,BODY)};color:${C.ivory}">Thank you again, from all of us.</p>` +
       `<p style="margin:0 0 14px;${F(700,20,1.3,BODY,true)};color:${C.pink}">Susi x</p>`,
     { src: `${ctx.site}/images/landscape-portrait-2-1400.webp`, alt: "" },
@@ -602,10 +606,11 @@ function thanks(pl: P, ctx: Ctx): Rendered {
   const text = [
     first ? `Hi ${first},` : "Hi,",
     "",
-    "Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and meeting each other was everything we hoped Emerge could be. Thank you for coming and being part of it.",
+    "Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and connecting with each other was everything we hoped Emerge could be. Thank you for coming and being part of it.",
     "",
     "WITH THANKS TO",
     ...THANKS.map(([who, why]) => `${who}, ${why}`),
+    `And to ${THANKS_EVERYONE.join(" ")}`,
     "",
     "THIS IS JUST THE START",
     "For a first night, it felt special. We can already see the shape of things to come, and how much a community like ours needs new connections like the ones made on Friday. There’s more news to come.",
