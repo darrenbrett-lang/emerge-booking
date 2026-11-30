@@ -514,10 +514,10 @@ function tonightPlain(pl: P, ctx: Ctx): Rendered {
 // and reply with how the night felt. Photos are slots until the shots arrive;
 // an animated GIF in the wide slot is the slideshow that works in email.
 const THANKS = [
-  ["Alice", "for sharing --Y Magazine with us. It’s an amazing thing, and we wish you every success with it."],
-  ["Ben", "for his amazing space. BEN&JACK STUDIO was the perfect home for a first night."],
-  ["DJ Ti Balo", "for the music that kept the room moving all night."],
-  ["Ethan and Lewis", "for running the gaming."],
+  ["Alice", "for sharing --Y Magazine with us. It’s an amazing thing; the world needs it, and we wish you every success with it."],
+  ["Ben", "for his amazing space. BEN&JACK STUDIO was the perfect home for a first night and many more to come."],
+  ["DJ Ti Balo", "for the amazing music that kept the room moving all night."],
+  ["Ethan and Lewis", "for running the gaming. You are resident!"],
   ["Darren", "for helping get the mechanics together behind the scenes."],
 ] as const;
 
