@@ -49,7 +49,7 @@ export const SELLER = {
 export const sellerName = () => SELLER.fullName ?? SELLER.firstName;
 
 // Emerge's Instagram profile, shown in the footer. Null hides the link.
-export const INSTAGRAM: string | null = null;
+export const INSTAGRAM: string | null = "https://www.instagram.com/emergeunderground/";
 
 export const CONTROLLER = {
   name: "DAB Hands Delivery Ltd",
