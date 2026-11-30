@@ -77,15 +77,15 @@ export function FeedbackForm(props: { token: string; first: string; message: str
         <br />
         it feel?
       </h1>
-      <p>{props.first ? `${props.first}, how did the night leave you feeling? A` : "How did the night leave you feeling? A"} line or two is plenty. We’d love to build on your thoughts.</p>
+      <p>{props.first ? `${props.first}, we’d` : "We’d"} love it if you could leave just a few words on how the night left you feeling. A line or two is plenty. We’d love to build on your thoughts.</p>
       <form className="rsvp-form feedback-form" noValidate onSubmit={submit}>
         <div className="error" role="alert" hidden={!error}>
           {error}
         </div>
         <div className="field">
-          <label htmlFor="fb-message">How the night left you feeling</label>
           <textarea
             id="fb-message"
+            aria-label="How the night left you feeling"
             name="message"
             rows={6}
             maxLength={2000}
