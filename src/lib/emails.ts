@@ -554,6 +554,7 @@ function thanks(pl: P, ctx: Ctx): Rendered {
   const hi = first ? `Hi ${esc(first)},` : "Hi,";
   const photos = (Array.isArray(pl.photos) ? pl.photos : []) as string[];
   const insta = INSTAGRAM ?? "https://www.instagram.com/";
+  const sayUrl = `${ctx.site}/say/${pl.feedback_token ?? ""}`;
   const html = layout(
     ctx,
     "Thank you for being part of the first Emerge.",
@@ -570,7 +571,8 @@ function thanks(pl: P, ctx: Ctx): Rendered {
       h2("Two small favours") +
       p(`<strong style="color:${C.acid}">01</strong>&nbsp; <strong>Follow us on Instagram.</strong> If you could do it today, it would really help us share news about the next events.`) +
       button(insta, "Follow on Instagram") +
-      p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> Just reply to this email with a line or two. We’d love to build on your thoughts, and we may share a few words with your first name. If you’d rather we didn’t, say so.`) +
+      p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> A line or two is plenty. We’d love to build on your thoughts, and there’s a box to tick if you’re happy for us to share a few words with your first name.`) +
+      button(sayUrl, "Tell us how it felt") +
       `<p style="margin:30px 0 4px;${F(400,17,1.55,BODY)};color:${C.ivory}">Thank you again, from all of us.</p>` +
       `<p style="margin:0 0 14px;${F(700,20,1.3,BODY,true)};color:${C.pink}">Susi x</p>`,
     { src: `${ctx.site}/images/landscape-portrait-2-1400.webp`, alt: "" },
@@ -588,7 +590,7 @@ function thanks(pl: P, ctx: Ctx): Rendered {
     "",
     "TWO SMALL FAVOURS",
     `1. Follow us on Instagram. If you could do it today, it would really help us share news about the next events: ${insta}`,
-    "2. Tell us how the night left you feeling. Just reply to this email with a line or two. We’d love to build on your thoughts, and we may share a few words with your first name. If you’d rather we didn’t, say so.",
+    `2. Tell us how the night left you feeling. A line or two is plenty. We’d love to build on your thoughts, and there’s a box to tick if you’re happy for us to share a few words with your first name: ${sayUrl}`,
     "",
     "Thank you again, from all of us.",
     "Susi x",

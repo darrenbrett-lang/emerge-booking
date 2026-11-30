@@ -45,6 +45,10 @@ export default function Privacy() {
             A record of the emails we send you, and whether they were delivered.
           </li>
           <li>
+            If you tell us how the night left you feeling, what you wrote and whether you are happy for us to share it
+            with your first name. We only quote you if you tick that box.
+          </li>
+          <li>
             A one-way scrambled version of your internet connection’s address, kept only while your checkout is
             open, at most 45 minutes, to stop one device holding many places. We cannot turn it back into the address.
           </li>
@@ -118,7 +122,8 @@ export default function Privacy() {
         <ul>
           <li>
             If you did not ask to hear about future events, or stop them later, we anonymise your name and email 90
-            days after the event. The gap covers questions, disputes and card chargebacks.
+            days after the event. The gap covers questions, disputes and card chargebacks. Anything you told us about
+            the night goes at the same time.
           </li>
           <li>
             If you asked to hear about future events, we keep your name and email until you tell us to stop, then

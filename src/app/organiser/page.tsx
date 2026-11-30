@@ -1,7 +1,7 @@
 import { GuestTable } from "@/components/organiser/GuestTable";
 import { requireOrganiser } from "@/lib/auth";
-import { availability } from "@/lib/db";
-import { formatLondon } from "@/lib/event";
+import { availability, db } from "@/lib/db";
+import { EVENT, formatLondon } from "@/lib/event";
 import { loadDashboard } from "@/lib/organiser";
 import { resendEmail, resolveIssue, signOut } from "./actions";
 
@@ -9,7 +9,17 @@ export const metadata = { title: "Emerge · Guest list" };
 
 export default async function Organiser() {
   const who = await requireOrganiser();
-  const [d, a] = await Promise.all([loadDashboard(), availability()]);
+  const [d, a, fb] = await Promise.all([
+    loadDashboard(),
+    availability(),
+    db()
+      .from("feedback")
+      .select("id, message, share_ok, updated_at, guest:guests(name), booking:bookings(reference)")
+      .eq("event_id", EVENT.id)
+      .order("updated_at", { ascending: false }),
+  ]);
+  type Fb = { id: string; message: string; share_ok: boolean; updated_at: string; guest: { name: string } | null; booking: { reference: string } | null };
+  const feedback = (fb.data ?? []) as unknown as Fb[];
 
   return (
     <main className="org">
@@ -69,6 +79,30 @@ export default async function Organiser() {
             </tbody>
           </table>
         </>
+      )}
+
+      <h2>How the night felt ({feedback.length})</h2>
+      {feedback.length === 0 ? (
+        <p className="muted">Nothing yet. Answers from the thank-you email land here.</p>
+      ) : (
+        <table className="stack">
+          <thead>
+            <tr><th>From</th><th>What they said</th><th>Can we share it?</th></tr>
+          </thead>
+          <tbody>
+            {feedback.map((f) => (
+              <tr key={f.id}>
+                <td>
+                  {f.guest?.name}
+                  <br />
+                  <span className="muted">{f.booking?.reference} · {formatLondon(f.updated_at)}</span>
+                </td>
+                <td style={{ whiteSpace: "pre-wrap" }}>{f.message}</td>
+                <td>{f.share_ok ? "Yes, with first name" : "No, keep it private"}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
       )}
 
       <h2>Door and guests</h2>
