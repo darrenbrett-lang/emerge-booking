@@ -140,7 +140,7 @@ function layout(ctx: Ctx, preheader: string, inner: string, hero?: { src: string
     <tr><td class="pad" style="padding:26px 32px 40px;border-top:1px solid ${C.rule}">
       <p style="margin:0;${F(400,14,1.6,BODY)};color:${C.muted}">
         Emerge. A night that stays with you.<br>
-        Bookings are run by ${esc(CONTROLLER.name)}. Questions: reply to this email.<br>
+        Bookings are run by <a href="${esc(CONTROLLER.website)}" style="color:${C.muted}">${esc(CONTROLLER.name)}</a>. Questions: reply to this email.<br>
         <a href="${esc(ctx.site)}/privacy" style="color:${C.muted}">Privacy notice</a>${unsub}
       </p>
     </td></tr>
