@@ -50,8 +50,8 @@ export async function flushEmails(limit = 20) {
       }
       const res = await client().emails.send(
         {
-          // The day-of welcome comes from Susi (Darren, 27 Nov 2026).
-          from: row.kind.startsWith("tonight") ? env.emailFrom().replace(/^[^<]*</, "Susi at Emerge <") : env.emailFrom(),
+          // The day-of welcome and the thank-you come from Susi (Darren, 27 and 30 Nov 2026).
+          from: row.kind.startsWith("tonight") || row.kind === "thanks" ? env.emailFrom().replace(/^[^<]*</, "Susi at Emerge <") : env.emailFrom(),
           to: row.to_email,
           replyTo: env.emailReplyTo(),
           subject: email.subject,

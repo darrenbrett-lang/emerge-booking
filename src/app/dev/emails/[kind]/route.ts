@@ -13,6 +13,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   transfer_lapsed: { name: "Sue Example", to_name: "Pat New", reference: "EM-7K3QX" },
   tonight: { name: "Sue Example" },
   tonight_plain: { name: "Sue Example" },
+  thanks: { name: "Sue Example" },
 };
 
 export async function GET(req: Request, ctx: { params: Promise<{ kind: string }> }) {

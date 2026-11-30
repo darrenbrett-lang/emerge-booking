@@ -4,7 +4,7 @@
 // (Gmail, Outlook). Table layout and inline styles throughout, so Outlook
 // renders it. Every email has a plain-text version.
 
-import { CONTROLLER, EVENT, firstName, formatLondon } from "./event";
+import { CONTROLLER, EVENT, INSTAGRAM, firstName, formatLondon } from "./event";
 import { googleCalendarUrl, icsUrl } from "./calendar";
 import { PRICE_FROM } from "./price";
 
@@ -17,7 +17,8 @@ export type EmailKind =
   | "transfer_complete"
   | "transfer_lapsed"
   | "tonight"
-  | "tonight_plain";
+  | "tonight_plain"
+  | "thanks";
 
 export type Rendered = { subject: string; html: string; text: string };
 
@@ -108,7 +109,7 @@ function eventText(secret = false) {
   ].join("\n");
 }
 
-function layout(ctx: Ctx, preheader: string, inner: string) {
+function layout(ctx: Ctx, preheader: string, inner: string, hero?: { src: string; alt: string }) {
   const unsub = ctx.unsubscribeUrl
     ? `<br><a href="${esc(ctx.unsubscribeUrl)}" style="color:${C.muted}">Stop emails about future Emerge events</a>`
     : "";
@@ -134,6 +135,7 @@ function layout(ctx: Ctx, preheader: string, inner: string) {
       <img src="${esc(ctx.site)}/images/wordmark-email.png" width="220" alt="Emerge" style="display:block;width:220px;max-width:70%;height:auto;border:0">
       <p style="margin:6px 0 0;${F(700,17,1.3,BODY,true)};color:${C.ivory}">A night that stays with you.</p>
     </td></tr>
+    ${hero ? `<tr><td style="padding:26px 0 0"><img src="${esc(hero.src)}" width="600" alt="${esc(hero.alt)}" style="display:block;width:100%;max-width:600px;height:auto;border:0"></td></tr>` : ""}
     <tr><td class="pad" style="padding:30px 32px 10px">${inner}</td></tr>
     <tr><td class="pad" style="padding:26px 32px 40px;border-top:1px solid ${C.rule}">
       <p style="margin:0;${F(400,14,1.6,BODY)};color:${C.muted}">
@@ -507,6 +509,94 @@ function tonightPlain(pl: P, ctx: Ctx): Rendered {
   return { subject: "Tonight at Emerge: how to find us", html: "", text };
 }
 
+// The thank-you after the first night (Darren, 30 Nov 2026): from Susi, the
+// thank-yous by name, photos from the night, and two asks: follow on Instagram
+// and reply with how the night felt. Photos are slots until the shots arrive;
+// an animated GIF in the wide slot is the slideshow that works in email.
+const THANKS = [
+  ["Alice", "for sharing --Y Magazine with us. It’s an amazing thing, and we wish you every success with it."],
+  ["Ben", "for his amazing space. BEN&JACK STUDIO was the perfect home for a first night."],
+  ["DJ Ti Balo", "for the music that kept the room moving all night."],
+  ["Ethan and Lewis", "for running the gaming."],
+  ["Darren", "for helping get the mechanics together behind the scenes."],
+] as const;
+
+const thanksList = () => `
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:4px 0 10px">
+  ${THANKS.map(
+    ([who, why]) => `
+  <tr><td style="padding:13px 0;border-top:1px solid ${C.rule}">
+    <p style="margin:0;${F(400,17,1.5,BODY)};color:${C.ivory}"><strong style="color:${C.pink}">${esc(who)}</strong>, ${esc(why)}</p>
+  </td></tr>`,
+  ).join("")}
+</table>`;
+
+// Three slots: one wide, two square beneath. Empty slots show as labelled
+// frames so the mock reads; real photos replace them by position.
+function photoStrip(photos: string[]) {
+  const slot = (i: number, w: number, h: number) =>
+    photos[i]
+      ? `<img src="${esc(photos[i])}" width="${w}" alt="" style="display:block;width:100%;height:auto;border:0">`
+      : `<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%"><tr><td height="${h}" align="center" valign="middle" style="height:${h}px;border:2px dashed ${C.pink};${F(700,12,1.4,BODY)};letter-spacing:.14em;text-transform:uppercase;color:${C.pink}">Photo from the night${i === 0 ? `<br><span style="font-weight:400;letter-spacing:0;text-transform:none;color:${C.muted}">or a short slideshow</span>` : ""}</td></tr></table>`;
+  return `
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="margin:6px 0 18px">
+  <tr><td colspan="3" style="padding:0 0 10px">${slot(0, 536, 300)}</td></tr>
+  <tr>
+    <td width="49%" valign="top">${slot(1, 263, 200)}</td>
+    <td width="2%" style="font-size:0">&nbsp;</td>
+    <td width="49%" valign="top">${slot(2, 263, 200)}</td>
+  </tr>
+</table>`;
+}
+
+function thanks(pl: P, ctx: Ctx): Rendered {
+  const first = firstName(String(pl.name ?? ""));
+  const hi = first ? `Hi ${esc(first)},` : "Hi,";
+  const photos = (Array.isArray(pl.photos) ? pl.photos : []) as string[];
+  const insta = INSTAGRAM ?? "https://www.instagram.com/";
+  const html = layout(
+    ctx,
+    "Thank you for being part of the first Emerge.",
+    eyebrow("Friday 27 November") +
+      h1("Thank<br>you") +
+      p(hi) +
+      p("Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and meeting each other was everything we hoped Emerge could be. Thank you for coming and being part of it.") +
+      h2("From the night") +
+      photoStrip(photos) +
+      h2("With thanks to") +
+      thanksList() +
+      h2("This is just the start") +
+      p("For a first night, it felt special. We can already see the shape of things to come, and how much a community like ours needs new connections like the ones made on Friday. There’s more news to come.") +
+      h2("Two small favours") +
+      p(`<strong style="color:${C.acid}">01</strong>&nbsp; <strong>Follow us on Instagram.</strong> If you could do it today, it would really help us share news about the next events.`) +
+      button(insta, "Follow on Instagram") +
+      p(`<strong style="color:${C.acid}">02</strong>&nbsp; <strong>Tell us how the night left you feeling.</strong> Just reply to this email with a line or two. We’d love to build on your thoughts, and we may share a few words with your first name. If you’d rather we didn’t, say so.`) +
+      `<p style="margin:30px 0 4px;${F(400,17,1.55,BODY)};color:${C.ivory}">Thank you again, from all of us.</p>` +
+      `<p style="margin:0 0 14px;${F(700,20,1.3,BODY,true)};color:${C.pink}">Susi x</p>`,
+    { src: `${ctx.site}/images/landscape-portrait-2-1400.webp`, alt: "" },
+  );
+  const text = [
+    first ? `Hi ${first},` : "Hi,",
+    "",
+    "Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and meeting each other was everything we hoped Emerge could be. Thank you for coming and being part of it.",
+    "",
+    "WITH THANKS TO",
+    ...THANKS.map(([who, why]) => `${who}, ${why}`),
+    "",
+    "THIS IS JUST THE START",
+    "For a first night, it felt special. We can already see the shape of things to come, and how much a community like ours needs new connections like the ones made on Friday. There’s more news to come.",
+    "",
+    "TWO SMALL FAVOURS",
+    `1. Follow us on Instagram. If you could do it today, it would really help us share news about the next events: ${insta}`,
+    "2. Tell us how the night left you feeling. Just reply to this email with a line or two. We’d love to build on your thoughts, and we may share a few words with your first name. If you’d rather we didn’t, say so.",
+    "",
+    "Thank you again, from all of us.",
+    "Susi x",
+    textFooter(ctx),
+  ].join("\n");
+  return { subject: "Thank you for Friday", html, text };
+}
+
 const TEMPLATES: Record<EmailKind, (pl: P, ctx: Ctx) => Rendered> = {
   confirmation,
   waitlist_joined: waitlistJoined,
@@ -517,6 +607,7 @@ const TEMPLATES: Record<EmailKind, (pl: P, ctx: Ctx) => Rendered> = {
   transfer_lapsed: transferLapsed,
   tonight,
   tonight_plain: tonightPlain,
+  thanks,
 };
 
 export function renderEmail(kind: string, payload: P, ctx: Ctx): Rendered {
