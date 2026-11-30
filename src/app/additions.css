@@ -415,4 +415,5 @@ html,body{overflow-x:clip}
 .feedback-form textarea{display:block;width:100%;box-sizing:border-box;min-height:160px;padding:14px 16px;border:2px solid var(--ivory);border-radius:0;background:transparent;color:var(--ivory);font:inherit;font-size:18px;line-height:1.5;resize:vertical;caret-color:var(--acid)}
 .feedback-form textarea:focus-visible{outline:3px solid var(--pink);outline-offset:4px}
 .feedback-form .check{margin-top:18px}
+.state-shell .feedback-form{margin-top:28px}
 .feedback-form .check input{color:var(--ivory)}
