@@ -14,6 +14,7 @@ const SAMPLES: Record<string, Record<string, unknown>> = {
   tonight: { name: "Sue Example" },
   tonight_plain: { name: "Sue Example" },
   thanks: { name: "Sue Example", feedback_token: "sample" },
+  thanks_slots: { name: "Sue Example", feedback_token: "sample", photo_slots: true },
 };
 
 export async function GET(req: Request, ctx: { params: Promise<{ kind: string }> }) {
@@ -22,7 +23,7 @@ export async function GET(req: Request, ctx: { params: Promise<{ kind: string }>
   const sample = SAMPLES[kind];
   if (!sample) return new Response(`Try: ${Object.keys(SAMPLES).join(", ")}`, { status: 404 });
   const url = new URL(req.url);
-  const r = renderEmail(kind.replace("_transferred", ""), sample, {
+  const r = renderEmail(kind.replace(/_transferred$|_slots$/, ""), sample, {
     site: url.origin,
     unsubscribeUrl: url.searchParams.get("unsub") ? `${url.origin}/unsubscribe/sample` : null,
   });

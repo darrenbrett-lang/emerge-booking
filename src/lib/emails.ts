@@ -562,8 +562,7 @@ function thanks(pl: P, ctx: Ctx): Rendered {
       h1("Thank<br>you") +
       p(hi) +
       p("Friday meant so much to me, and to everyone who made it happen. Watching the room fill with people dancing, talking and meeting each other was everything we hoped Emerge could be. Thank you for coming and being part of it.") +
-      h2("From the night") +
-      photoStrip(photos) +
+      (photos.length || pl.photo_slots ? h2("From the night") + photoStrip(photos) : "") +
       h2("With thanks to") +
       thanksList() +
       h2("This is just the start") +
