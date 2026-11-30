@@ -9,7 +9,7 @@ export const metadata = { title: "Emerge · Guest list" };
 
 export default async function Organiser() {
   const who = await requireOrganiser();
-  const [d, a, fb] = await Promise.all([
+  const [d, a, fb, list] = await Promise.all([
     loadDashboard(),
     availability(),
     db()
@@ -17,6 +17,7 @@ export default async function Organiser() {
       .select("id, message, share_ok, updated_at, guest:guests(name), booking:bookings(reference)")
       .eq("event_id", EVENT.id)
       .order("updated_at", { ascending: false }),
+    db().from("mailing_list").select("id", { count: "exact", head: true }).is("unsubscribed_at", null),
   ]);
   type Fb = { id: string; message: string; share_ok: boolean; updated_at: string; guest: { name: string } | null; booking: { reference: string } | null };
   const feedback = (fb.data ?? []) as unknown as Fb[];
@@ -39,6 +40,7 @@ export default async function Organiser() {
         <div className="stat"><b>{d.stats.held + d.stats.offered}</b><span>Held now</span></div>
         <div className="stat"><b>{d.stats.waiting}</b><span>Waiting</span></div>
         <div className="stat"><b>{d.stats.checkedIn}</b><span>Checked in</span></div>
+        <div className="stat"><b>{list.count ?? 0}</b><span>Mailing list</span></div>
       </div>
 
       {d.issues.map((i) => (
@@ -108,6 +110,8 @@ export default async function Organiser() {
       <h2>Door and guests</h2>
       <p className="muted">
         <a href="/organiser/export">Download the guest list (CSV)</a>
+        {" · "}
+        <a href="/organiser/mailing-list">Download the mailing list (CSV)</a>
       </p>
       <GuestTable rows={d.rows} />
     </main>
