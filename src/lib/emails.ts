@@ -595,7 +595,7 @@ function thanks(pl: P, ctx: Ctx): Rendered {
     "Susi x",
     textFooter(ctx),
   ].join("\n");
-  return { subject: "Thank you for Friday", html, text };
+  return { subject: "EMERGE - Thank you for Friday.", html, text };
 }
 
 const TEMPLATES: Record<EmailKind, (pl: P, ctx: Ctx) => Rendered> = {
